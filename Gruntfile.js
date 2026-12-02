@@ -26,7 +26,7 @@ module.exports = function (grunt) {
   });
 
   registerOutput("minify", "Minifica os scripts", "dist/assets/roulette.min.js", async () => {
-    const sources = ["src/roulette.js", "src/wheel.js", "src/app.js"];
+    const sources = ["src/roulette.js", "src/wheel.js", "src/audio.js", "src/app.js"];
     const { code } = await minify(sources.map((file) => grunt.file.read(file)), { toplevel: true });
     return code + "\n";
   });
@@ -35,5 +35,11 @@ module.exports = function (grunt) {
     grunt.file.copy("src/index.html", "dist/index.html");
   });
 
-  grunt.registerTask("default", ["less", "minify", "html"]);
+  grunt.registerTask("media", "Copia as imagens e a fonte", () => {
+    for (const file of grunt.file.expand({ cwd: "src/media", filter: "isFile" }, "**/*")) {
+      grunt.file.copy("src/media/" + file, "dist/assets/media/" + file);
+    }
+  });
+
+  grunt.registerTask("default", ["less", "minify", "html", "media"]);
 };

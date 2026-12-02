@@ -25,8 +25,7 @@
   let result = null;
   let rounds = 0;
   let spinning = false;
-  let sound = false;
-  let audio;
+  const playTone = createSoundControls();
 
   function place(bet) {
     if (spinning) return;
@@ -138,36 +137,6 @@
     el("result-caption").textContent = message;
   }
 
-  function playTone(pitch, volume, duration, offset = 0) {
-    if (!sound || !audio || audio.state !== "running") return;
-    const oscillator = audio.createOscillator();
-    const gain = audio.createGain();
-    const now = audio.currentTime + offset;
-    oscillator.type = "sine";
-    oscillator.frequency.setValueAtTime(pitch, now);
-    gain.gain.setValueAtTime(volume, now);
-    gain.gain.exponentialRampToValueAtTime(.0001, now + duration);
-    oscillator.connect(gain).connect(audio.destination);
-    oscillator.start(now);
-    oscillator.stop(now + duration);
-  }
-
-  async function toggleSound() {
-    if (!sound) {
-      try {
-        audio ??= new AudioContext();
-        await audio.resume();
-        sound = audio.state === "running";
-      } catch {
-        el("notice").textContent = "Som indisponível neste navegador.";
-      }
-    } else {
-      sound = false;
-    }
-    el("sound").setAttribute("aria-pressed", String(sound));
-    el("sound").lastElementChild.textContent = sound ? "ligado" : "desligado";
-  }
-
   function finish(number, endRotation) {
     rotation = R.mod(endRotation, R.TAU);
     result = number;
@@ -277,7 +246,6 @@
     updateBets();
   });
   el("show-rules").addEventListener("click", () => el("rules").showModal());
-  el("sound").addEventListener("click", toggleSound);
   el("reset").addEventListener("click", reset);
   for (const button of spinButtons) button.addEventListener("click", spin);
 

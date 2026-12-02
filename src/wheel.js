@@ -81,13 +81,22 @@ function createWheel(canvas, roulette) {
     disk(246, "#0c1714");
     ctx.restore();
 
-    const brass = metal(245, [[0, "#fff0ae"], [.22, "#9c692f"], [.40, "#e6b877"], [.56, "#5f3c1c"], [.76, "#dba35b"], [1, "#fff0ad"]]);
-    const wood = radial(189, 242, [[0, "#2b130e"], [.4, "#764025"], [.63, "#aa6840"], [.85, "#3d1f15"], [1, "#7f5030"]]);
+    const brass = metal(245, [[0, "#eed7aa"], [.22, "#856035"], [.40, "#c9a574"], [.56, "#58401f"], [.76, "#a67d4d"], [1, "#dbbd91"]]);
+    const wood = radial(189, 242, [[0, "#2b160f"], [.4, "#573522"], [.63, "#895739"], [.85, "#362015"], [1, "#6e4730"]]);
     disk(246, brass);
     disk(242, "#2d1b10");
     disk(239, wood);
     for (let i = 0; i < 14; i++) stroke(223 + i, i % 3 === 0 ? "#e8ab7455" : "#1c100f55", i % 3 === 0 ? .55 : .35);
-    disk(227, "#0f1e19");
+    for (let i = 0; i < 46; i++) {
+      const start = i * TAU / 46;
+      const radius = 228 + (i * 7) % 10;
+      ctx.beginPath();
+      ctx.arc(0, 0, radius, start, start + .025 + (i % 4) * .012);
+      ctx.lineWidth = .65;
+      ctx.strokeStyle = i % 3 === 0 ? "#e6bb8066" : "#20100688";
+      ctx.stroke();
+    }
+    disk(227, "#121b16");
     stroke(227, brass, 1.7);
     disk(220, radial(192, 223, [[0, "#1d2e25"], [.52, "#304639"], [.85, "#101a16"], [1, "#1c211a"]]));
     stroke(220, "#3b3928", .85);
@@ -109,7 +118,7 @@ function createWheel(canvas, roulette) {
   });
   const rotor = layer(() => {
     ctx.save();
-    const brass = metal(245, [[0, "#fff0ae"], [.22, "#9c692f"], [.40, "#e6b877"], [.56, "#5f3c1c"], [.76, "#dba35b"], [1, "#fff0ad"]]);
+    const brass = metal(245, [[0, "#eed7aa"], [.22, "#856035"], [.40, "#c9a574"], [.56, "#58401f"], [.76, "#a67d4d"], [1, "#dbbd91"]]);
     disk(194, "#171a15");
     for (let i = 0; i < order.length; i++) {
       const n = order[i];
@@ -182,7 +191,7 @@ function createWheel(canvas, roulette) {
       ringSlice(129, 190, a - step / 2, a + step / 2, "#ffdc7842", "#ffe5a7");
     }
     ctx.restore();
-    const brass = metal(245, [[0, "#fff0ae"], [.22, "#9c692f"], [.40, "#e6b877"], [.56, "#5f3c1c"], [.76, "#dba35b"], [1, "#fff0ad"]]);
+    const brass = metal(245, [[0, "#eed7aa"], [.22, "#856035"], [.40, "#c9a574"], [.56, "#58401f"], [.76, "#a67d4d"], [1, "#dbbd91"]]);
 
     if (ball) {
       const a = ball.angle + zeroAngle;
