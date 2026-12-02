@@ -2,7 +2,7 @@ name: Validar tema pirata
 on:
   push:
     branches:
-      - tema-pirata
+      - main
 permissions:
   contents: read
 jobs:
