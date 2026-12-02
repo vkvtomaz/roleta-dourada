@@ -1,22 +1,26 @@
 # Roleta Dourada
 
-Simulador de roleta europeia com tema pirata para um jogador, com giro livre, apostas com fichas fictícias e histórico de resultados. A roda e a bola giram em sentidos opostos até a casa sorteada. A mesa permite apostar em números, cores, dúzias, colunas, paridade e intervalos.
+[![Deploy na Vercel](https://img.shields.io/badge/Deploy-Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)](https://roleta-dourada-tmz7.vercel.app/)
+![HTML5](https://img.shields.io/badge/HTML5-E34F26?style=for-the-badge&logo=html5&logoColor=white)
+![LESS](https://img.shields.io/badge/LESS-1D365D?style=for-the-badge&logo=less&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=for-the-badge&logo=javascript&logoColor=black)
+![Grunt](https://img.shields.io/badge/Grunt-1.6.1-FBA919?style=for-the-badge&logo=grunt&logoColor=black)
+
+Simulador de roleta europeia com tema pirata, giros livres e apostas com fichas fictícias. A bola desacelera até a casa sorteada, e o jogo calcula os pagamentos e registra os resultados. O menu **Som** controla a trilha e os efeitos separadamente.
+
+![Demonstração animada da Roleta Dourada](docs/preview.gif)
+
+## Tecnologias
+
+**HTML5, LESS e JavaScript** compõem a interface responsiva e a lógica do jogo. **Canvas 2D** anima a roleta, e a **Web Audio API** gera os efeitos sonoros. O **Grunt** automatiza o build e usa o **Terser** para minificar o JavaScript.
 
 ## Executar localmente
 
-Abra `dist/index.html` diretamente no navegador para jogar. Para recompilar após editar o projeto, execute estes comandos na raiz.
+Abra `dist/index.html` no navegador para jogar. Após editar o projeto, recompile na raiz.
 
 ```sh
 npm ci
 npm run build
 ```
 
-O Grunt compila `src/styles.less` para `dist/assets/styles.css`, minifica os scripts em `dist/assets/roulette.min.js` e copia o HTML e os recursos para `dist/`. O menu Som controla a trilha e os efeitos de forma independente.
-
-## Publicar na Vercel
-
-Importe o repositório no painel da Vercel e use a branch `main`. O arquivo `vercel.json` configura a instalação com `npm ci`, o build com `npm run build` e a publicação da pasta `dist/`.
-
-## Arte e tipografia
-
-O mapa e os personagens vieram das referências fornecidas para o projeto. A fonte IM Fell English SC é distribuída sob a [SIL Open Font License](src/media/OFL.txt).
+Tipografia IM Fell English SC sob a [SIL Open Font License](src/media/OFL.txt).
