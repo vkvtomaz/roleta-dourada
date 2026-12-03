@@ -2,6 +2,7 @@ function createSoundControls() {
   const control = document.getElementById("sound-control");
   const button = document.getElementById("sound");
   const menu = document.getElementById("sound-menu");
+  const startButton = document.getElementById("start-music");
   const musicToggle = document.getElementById("music-enabled");
   const effectsToggle = document.getElementById("effects-enabled");
   const music = document.getElementById("background-music");
@@ -9,6 +10,7 @@ function createSoundControls() {
   const prefix = "roleta-dourada.";
   let track = 0;
   let failedTracks = 0;
+  let autoplayBlocked = false;
   let context;
   let effectsBus;
 
@@ -26,10 +28,19 @@ function createSoundControls() {
   effectsToggle.checked = readEnabled("effects");
   music.volume = .18;
 
+  function updateMusicPrompt() {
+    startButton.hidden = !autoplayBlocked || !musicToggle.checked || !menu.hidden;
+  }
+
   function playMusic() {
     if (!musicToggle.checked || !music.paused || failedTracks >= playlist.length) return;
     if (!music.getAttribute("src")) music.src = "assets/media/" + playlist[track];
-    music.play()?.catch(() => {});
+    music.play()?.catch((error) => {
+      if (error.name === "NotAllowedError" && musicToggle.checked && music.paused) {
+        autoplayBlocked = true;
+        updateMusicPrompt();
+      }
+    });
   }
 
   function advanceTrack() {
@@ -39,7 +50,11 @@ function createSoundControls() {
   }
 
   music.addEventListener("ended", advanceTrack);
-  music.addEventListener("playing", () => { failedTracks = 0; });
+  music.addEventListener("playing", () => {
+    failedTracks = 0;
+    autoplayBlocked = false;
+    updateMusicPrompt();
+  });
   music.addEventListener("error", () => {
     if (!musicToggle.checked) return;
     failedTracks++;
@@ -61,33 +76,47 @@ function createSoundControls() {
     } catch { }
   }
 
-  function activateAudio() {
-    playMusic();
+  function activateAudio(event) {
+    if (!menu.contains(event.target) && !startButton.contains(event.target)) playMusic();
     resumeEffects();
   }
 
   function setMenu(open) {
     menu.hidden = !open;
     button.setAttribute("aria-expanded", String(open));
+    updateMusicPrompt();
   }
 
   button.addEventListener("click", () => setMenu(menu.hidden));
+  startButton.addEventListener("click", playMusic);
+
+  document.addEventListener("pointerdown", (event) => {
+    if (event.pointerType === "mouse") activateAudio(event);
+  }, { capture: true, passive: true });
+  document.addEventListener("pointerup", (event) => {
+    if (event.pointerType !== "mouse") activateAudio(event);
+  }, { capture: true, passive: true });
   document.addEventListener("click", (event) => {
     if (!menu.hidden && !control.contains(event.target)) setMenu(false);
-    activateAudio();
-  });
+    activateAudio(event);
+  }, true);
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && !menu.hidden) {
-      setMenu(false);
-      button.focus();
+    if (event.key === "Escape") {
+      if (!menu.hidden) {
+        setMenu(false);
+        button.focus();
+      }
+      return;
     }
-    activateAudio();
-  });
+    activateAudio(event);
+  }, true);
 
   musicToggle.addEventListener("change", () => {
     remember("music", musicToggle.checked);
     if (!musicToggle.checked) {
       music.pause();
+      autoplayBlocked = false;
+      updateMusicPrompt();
       return;
     }
     if (failedTracks >= playlist.length) {

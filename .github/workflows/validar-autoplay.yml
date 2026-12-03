@@ -1,0 +1,92 @@
+name: Validar início da música
+on:
+  push:
+    branches:
+      - ajuste-autoplay
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --no-audit --no-fund
+      - run: npm run build
+      - name: Testar início da música no navegador
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const prefix = `<script>
+          const flow = new URLSearchParams(location.search).get("flow");
+          localStorage.removeItem("roleta-dourada.music");
+          if (flow === "muted") localStorage.setItem("roleta-dourada.music", "off");
+          let permitted = flow === "allowed";
+          Object.defineProperty(HTMLMediaElement.prototype,"paused",{get(){return !this.testPlaying;}});
+          HTMLMediaElement.prototype.play = function() {
+            if (!permitted) return Promise.reject(new DOMException("autoplay blocked","NotAllowedError"));
+            this.testPlaying = true;
+            this.dispatchEvent(new Event("playing"));
+            return Promise.resolve();
+          };
+          HTMLMediaElement.prototype.pause = function() { this.testPlaying = false; };
+          </script>`;
+          const suffix = `<script>
+          window.addEventListener("load", async () => {
+            await Promise.resolve();
+            const get = id => document.getElementById(id);
+            const prompt = get("start-music");
+            const music = get("background-music");
+            const receipt = document.createElement("pre");
+            receipt.id = "autoplay-qa";
+            const check = (value, message) => { if (!value) throw Error(message); };
+            try {
+              check(Math.abs(music.volume - .18) < .001, "ambient volume changed");
+              if (flow === "allowed") {
+                check(!music.paused && prompt.hidden, "permitted autoplay should start");
+              } else if (flow === "muted") {
+                check(music.paused && prompt.hidden && !music.hasAttribute("src"), "saved mute was ignored");
+                permitted = true;
+                document.body.dispatchEvent(new PointerEvent("pointerdown",{pointerType:"mouse",bubbles:true}));
+                check(music.paused && prompt.hidden, "gesture bypassed saved mute");
+              } else {
+                check(music.paused && !prompt.hidden, "blocked autoplay must show the action");
+                permitted = true;
+                if (flow === "mouse") document.body.dispatchEvent(new PointerEvent("pointerdown",{pointerType:"mouse",bubbles:true}));
+                if (flow === "touch") document.body.dispatchEvent(new PointerEvent("pointerup",{pointerType:"touch",bubbles:true}));
+                if (flow === "button") prompt.click();
+                if (flow === "keyboard") document.body.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
+                check(!music.paused && prompt.hidden, "interaction must start music and hide the action");
+                get("sound").click();
+                get("music-enabled").click();
+                check(music.paused && prompt.hidden && get("effects-enabled").checked, "music mute affected game effects");
+                get("music-enabled").click();
+                check(!music.paused, "re-enable did not resume music");
+                music.testPlaying = false;
+                music.dispatchEvent(new Event("ended"));
+                check(music.src.endsWith("trilha-2.mp3") && !music.paused, "playlist failed to continue");
+              }
+              receipt.textContent = "PASS";
+            } catch (error) { receipt.textContent = "FAIL " + error.message; }
+            document.body.append(receipt);
+          });
+          </script>`;
+          const app = fs.readFileSync("dist/index.html","utf8");
+          fs.writeFileSync("dist/autoplay-qa.html",app.replace("</head>",prefix+"</head>").replace("</body>",suffix+"</body>"));
+          NODE
+          for mode in allowed mouse touch button keyboard muted; do
+            google-chrome --headless --no-sandbox --disable-gpu --mute-audio --virtual-time-budget=5000 --dump-dom "file://$PWD/dist/autoplay-qa.html?flow=$mode" > "$RUNNER_TEMP/qa.html" 2> "$RUNNER_TEMP/chrome.log"
+            echo "$mode"
+            grep -o '<pre id="autoplay-qa">[^<]*</pre>' "$RUNNER_TEMP/qa.html"
+            grep -q '<pre id="autoplay-qa">PASS</pre>' "$RUNNER_TEMP/qa.html"
+          done
+      - name: Registrar build validado
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          for (const [id,file] of Object.entries({HTML:"dist/index.html",CSS:"dist/assets/styles.css",JS:"dist/assets/roulette.min.js"})) {
+            for (const [index,chunk] of fs.readFileSync(file).toString("base64").match(/.{1,4096}/g).entries()) console.log("AUTOPLAY_" + id + "_" + index + "=" + chunk);
+          }
+          NODE
