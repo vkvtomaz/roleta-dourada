@@ -71,7 +71,21 @@ h1, h2, p, figure { margin: 0; }
 .sound-menu label { display: flex; align-items: center; gap: 10px; min-height: 37px; white-space: nowrap; font-size: .87rem; cursor: pointer; }
 .sound-menu input { width: 16px; height: 16px; margin: 0; accent-color: #dcb77a; }
 .sound-menu input:focus-visible { outline: 2px solid #ffe4a5; outline-offset: 3px; }
-.sound-menu[hidden] { display: none; }
+.sound-menu[hidden], .music-start[hidden] { display: none; }
+.music-start {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 7px);
+  right: 0;
+  padding: 7px 11px;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  background: var(--wood);
+  color: var(--paper);
+  font-size: .82rem;
+  white-space: nowrap;
+}
+.music-start:hover { color: var(--brass); }
 .icon-button, .payout-link, .text-button { border: 0; background: transparent; color: var(--muted); font-size: .875rem; font-weight: 600; padding: 8px 5px; }
 .icon-button { border-bottom: 1px solid #725636a0; padding-inline: 4px; }
 :is(.icon-button, .payout-link, .text-button):hover:not(:disabled), #sound[aria-expanded="true"] { color: #f0ce90; }
