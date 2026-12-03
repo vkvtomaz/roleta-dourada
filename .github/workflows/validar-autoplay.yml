@@ -37,31 +37,30 @@ jobs:
           window.addEventListener("load", async () => {
             await Promise.resolve();
             const get = id => document.getElementById(id);
-            const prompt = get("start-music");
             const music = get("background-music");
             const receipt = document.createElement("pre");
             receipt.id = "autoplay-qa";
             const check = (value, message) => { if (!value) throw Error(message); };
             try {
+              check(!get("start-music"), "unexpected activation button");
               check(Math.abs(music.volume - .18) < .001, "ambient volume changed");
               if (flow === "allowed") {
-                check(!music.paused && prompt.hidden, "permitted autoplay should start");
+                check(!music.paused, "permitted autoplay should start");
               } else if (flow === "muted") {
-                check(music.paused && prompt.hidden && !music.hasAttribute("src"), "saved mute was ignored");
+                check(music.paused && !music.hasAttribute("src"), "saved mute was ignored");
                 permitted = true;
                 document.body.dispatchEvent(new PointerEvent("pointerdown",{pointerType:"mouse",bubbles:true}));
-                check(music.paused && prompt.hidden, "gesture bypassed saved mute");
+                check(music.paused, "gesture bypassed saved mute");
               } else {
-                check(music.paused && !prompt.hidden, "blocked autoplay must show the action");
+                check(music.paused, "blocked autoplay must remain silent");
                 permitted = true;
                 if (flow === "mouse") document.body.dispatchEvent(new PointerEvent("pointerdown",{pointerType:"mouse",bubbles:true}));
                 if (flow === "touch") document.body.dispatchEvent(new PointerEvent("pointerup",{pointerType:"touch",bubbles:true}));
-                if (flow === "button") prompt.click();
                 if (flow === "keyboard") document.body.dispatchEvent(new KeyboardEvent("keydown",{key:"Enter",bubbles:true}));
-                check(!music.paused && prompt.hidden, "interaction must start music and hide the action");
+                check(!music.paused, "interaction must start music and hide the action");
                 get("sound").click();
                 get("music-enabled").click();
-                check(music.paused && prompt.hidden && get("effects-enabled").checked, "music mute affected game effects");
+                check(music.paused && get("effects-enabled").checked, "music mute affected game effects");
                 get("music-enabled").click();
                 check(!music.paused, "re-enable did not resume music");
                 music.testPlaying = false;
@@ -76,7 +75,7 @@ jobs:
           const app = fs.readFileSync("dist/index.html","utf8");
           fs.writeFileSync("dist/autoplay-qa.html",app.replace("</head>",prefix+"</head>").replace("</body>",suffix+"</body>"));
           NODE
-          for mode in allowed mouse touch button keyboard muted; do
+          for mode in allowed mouse touch keyboard muted; do
             google-chrome --headless --no-sandbox --disable-gpu --mute-audio --virtual-time-budget=5000 --dump-dom "file://$PWD/dist/autoplay-qa.html?flow=$mode" > "$RUNNER_TEMP/qa.html" 2> "$RUNNER_TEMP/chrome.log"
             echo "$mode"
             grep -o '<pre id="autoplay-qa">[^<]*</pre>' "$RUNNER_TEMP/qa.html"
