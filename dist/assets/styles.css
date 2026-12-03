@@ -117,25 +117,8 @@ figure {
   outline: 2px solid #ffe4a5;
   outline-offset: 3px;
 }
-.sound-menu[hidden],
-.music-start[hidden] {
+.sound-menu[hidden] {
   display: none;
-}
-.music-start {
-  position: absolute;
-  z-index: 5;
-  top: calc(100% + 7px);
-  right: 0;
-  padding: 7px 11px;
-  border: 1px solid var(--edge);
-  border-radius: 3px;
-  background: var(--wood);
-  color: var(--paper);
-  font-size: 0.82rem;
-  white-space: nowrap;
-}
-.music-start:hover {
-  color: var(--brass);
 }
 .icon-button,
 .payout-link,
